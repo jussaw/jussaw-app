@@ -15,7 +15,7 @@ This is **not** the Next.js you know from training data. APIs, conventions, and 
 - **Styling**: Tailwind CSS 4.x
 - **Testing**: Vitest 4 + jsdom + @testing-library/react
 - **Package manager**: pnpm
-- **Deployment**: Docker / Docker Compose (port 23412)
+- **Deployment**: Docker image on GHCR; `docker-compose.yml` builds and runs it locally on port 23412
 
 ## Key Commands
 

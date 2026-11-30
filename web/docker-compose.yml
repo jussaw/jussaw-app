@@ -1,7 +1,7 @@
 # Local builds only. Production is not deployed from this file: CI publishes
-# ghcr.io/jussaw/jussaw-app on every push to main, and jussaw-server deploys the
-# `sites` stack (portainer-compose/pi4/sites) from that image. Running this on a
-# node would stand up a second, competing compose project.
+# ghcr.io/jussaw/jussaw-app on every push to main, and the home server runs
+# that image from its own compose config. Running this on the server would
+# stand up a second, competing compose project.
 #
 # It is still load-bearing: src/utils/__tests__/publicEnvBuildContract.test.ts
 # asserts the long-form `build:`, the `args:` defaults and the absence of public
