@@ -20,6 +20,10 @@ The same workflow publishes the deployable image, but **only on pushes to `main`
 
 `.github/workflows/docker-build-args.yml` is separate and path-filtered: it proves the public build-arg contract through a real `docker build`.
 
+## Merging Pull Requests
+
+**Always squash and merge** PRs into `main` (`gh pr merge <n> --squash`) — never a merge commit or a rebase merge. Each PR lands as one Conventional Commits commit on `main`, so the squash commit's title must follow that format (e.g. `feat(ci): …`, `docs(claude): …`).
+
 ## Git Hooks Gotcha
 
 The pnpm `prepare` script (in `web/package.json`) points Git's `core.hooksPath` at `web/.husky` even though commits are made from the repo root. Husky + lint-staged run Prettier and ESLint on staged files; commits with lint errors are blocked. If hooks aren't firing, run `pnpm install` (or `pnpm prepare`) from `web/` to re-register them.
