@@ -64,8 +64,8 @@ Tags are `latest` and `sha-<commit>`. `NEXT_PUBLIC_SITE_URL` is baked in as `htt
 build time — to run against a different origin you must rebuild (see below), not override it at
 runtime.
 
-The live deployment pulls this image; it is not built on the server, and this repo contains no deploy
-script. The compose file that runs it belongs to [jussaw-server](https://github.com/jussaw/jussaw-server).
+The live deployment pulls this image; it is not built on the server, and the compose file that runs
+it lives with the server, not in this repo.
 The rest of this section covers building the image yourself.
 
 ### Build the image

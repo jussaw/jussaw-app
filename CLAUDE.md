@@ -16,7 +16,7 @@ There is no root `package.json`. All build/lint/test tooling lives in `web/`, so
 
 `.github/workflows/quality.yml` defines the `quality` job, which runs on pull requests targeting `main` and on pushes to `main`. Using Node 22 and pnpm 11.5.3, it runs `pnpm format:check`, `pnpm lint`, `pnpm test`, then `pnpm build` from `web/`, stopping at the first failure. `quality` is a required status check for merging into `main` — run those four commands from `web/` before pushing.
 
-The same workflow publishes the deployable image, but **only on pushes to `main`** and only after `quality` passes: `publish-image` builds `linux/amd64` and `linux/arm64` on native runners (`ubuntu-24.04` and `ubuntu-24.04-arm`) and pushes each by digest, then `publish-manifest` joins them into one multi-arch manifest tagged `latest` and `sha-<commit>`. They live in `quality.yml` rather than their own file so `needs: quality` can gate them — a red build must not publish an image, because pi4's watchtower deploys `:latest` automatically. Both are skipped on pull requests.
+The same workflow publishes the deployable image, but **only on pushes to `main`** and only after `quality` passes: `publish-image` builds `linux/amd64` and `linux/arm64` on native runners (`ubuntu-24.04` and `ubuntu-24.04-arm`) and pushes each by digest, then `publish-manifest` joins them into one multi-arch manifest tagged `latest` and `sha-<commit>`. They live in `quality.yml` rather than their own file so `needs: quality` can gate them — a red build must not publish an image, because production deploys `:latest` on its own. Both are skipped on pull requests.
 
 `.github/workflows/docker-build-args.yml` is separate and path-filtered: it proves the public build-arg contract through a real `docker build`.
 
@@ -30,9 +30,11 @@ The pnpm `prepare` script (in `web/package.json`) points Git's `core.hooksPath` 
 
 ## Deployment
 
-**This repository does not deploy itself.** CI publishes `ghcr.io/jussaw/jussaw-app` (public package, multi-arch), and the running stack is owned by [jussaw-server](https://github.com/jussaw/jussaw-server), which deploys the `sites` stack from its own clone of the private `portainer-compose` repo — the compose file lives at `pi4/sites/docker-compose.yml` there, not here. The container serves on **port 23412** (mapped to the app's internal 3000), which cloudflared routes jussaw.com to; changing that port means changing the tunnel.
+**Production's compose config does not live here.** CI publishes `ghcr.io/jussaw/jussaw-app` (public package, multi-arch), then the `deploy (prod)` job asks the home server's deploy API to recreate the running container on that image. The service definition and the routing to jussaw.com belong to the host, not this repo. Production maps the app's internal port 3000, so changing that port means changing the host's config too.
 
-`web/docker-compose.yml` is for **local builds only**. Running it on a node would stand up a second compose project competing with the managed stack. It stays in the repo because the build-arg contract test and `docker-build-args.yml` both assert against it.
+This repo is public. Never write details of the personal infrastructure the site runs on into files, commit messages, PR or issue text, or code comments: machine and host names, the hardware, other repositories (compose stacks, dotfiles), deploy and update tools, LAN addresses, ports, host paths, or the proxy, tunnel and monitoring setup. Write "the home server" or "the host" instead. The `deploy (prod)` job reads the host's address from the `DEPLOY_URL` variable and its token from the `DEPLOY_TOKEN` secret, both in the `prod` environment, so neither belongs in the workflow. The site's own page copy in `web/src/data/content.ts`, which says it is hosted on a Raspberry Pi, is deliberate content rather than documentation; leave it.
+
+`web/docker-compose.yml` is for **local builds only**. Running it on the server would stand up a second compose project competing with production's. It stays in the repo because the build-arg contract test and `docker-build-args.yml` both assert against it.
 
 The Dockerfile produces a Next.js `output: "standalone"` build, so `NEXT_PUBLIC_*` env vars must be passed as build args, not runtime env — that is why the publish job passes `NEXT_PUBLIC_SITE_URL` with `--build-arg` rather than leaving it to the container's environment.
 

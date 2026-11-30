@@ -29,5 +29,5 @@ Every push to `main` publishes a multi-arch image to
 docker run -p 3000:3000 ghcr.io/jussaw/jussaw-app:latest
 ```
 
-The live site runs that image on a Raspberry Pi, deployed by
-[jussaw-server](https://github.com/jussaw/jussaw-server) — this repo holds no deploy script.
+The live site runs that image on a home server. CI rolls each new image out, and the compose config
+that runs it lives with the server, not in this repo.
