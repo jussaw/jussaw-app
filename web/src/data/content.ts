@@ -73,7 +73,7 @@ export const CONTENT_LAST_UPDATED = '2026-12-01';
  * bump {@link CONTENT_LAST_UPDATED} in the same commit.
  */
 export const CONTENT_FINGERPRINT =
-  '5bd421cc1c8c08bf1173fe7b61a76ef97ff831d6e03a7698d6edce5280b86926';
+  'ac8fcadc740f38cf01d1718ee1574c0146dbdc2b57575f2f2be3e001d9d3e926';
 
 export const siteContent: SiteContent = {
   person: {
@@ -203,7 +203,6 @@ export const siteContent: SiteContent = {
         'schema.org LodgingBusiness structured data, registered with Google Search Console and Naver Search Advisor',
         'Logo, icons, and link-preview images all rendered from one source file',
         'Vitest unit tests and Playwright end-to-end tests on desktop and mobile',
-        'Self-hosted as an arm64 Docker image, redeployed on every push to main',
       ],
       stack: [
         'Next.js 16',
