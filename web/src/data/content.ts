@@ -64,7 +64,7 @@ export interface SiteContent {
  * and fails on mismatch, forcing content edits and this date to move together.
  * See web/CLAUDE.md → "Editing site content".
  */
-export const CONTENT_LAST_UPDATED = '2026-11-20';
+export const CONTENT_LAST_UPDATED = '2026-12-01';
 
 /**
  * SHA-256 (hex) fingerprint of {@link siteContent} as of
@@ -73,7 +73,7 @@ export const CONTENT_LAST_UPDATED = '2026-11-20';
  * bump {@link CONTENT_LAST_UPDATED} in the same commit.
  */
 export const CONTENT_FINGERPRINT =
-  '08602ac5fffabb8787d5bfef1b141f1bd69fd223e05d4370f82819e3bdfe534f';
+  '5bd421cc1c8c08bf1173fe7b61a76ef97ff831d6e03a7698d6edce5280b86926';
 
 export const siteContent: SiteContent = {
   person: {
@@ -191,6 +191,31 @@ export const siteContent: SiteContent = {
       stack: ['Next.js 16', 'TypeScript', 'Tailwind CSS 4', 'Docker', 'Raspberry Pi'],
       liveUrl: 'https://jussaw.com',
       githubUrl: 'https://github.com/jussaw/jussaw-app',
+    },
+    {
+      title: 'J Guest House',
+      description: 'Bilingual website for a Korean-run guest house in Montgomery, Alabama',
+      highlights: [
+        'Korean and English pages with next-intl locale routing, hreflang alternates, and a language picker that works without JavaScript',
+        'Content lives in JSON files validated by Zod at build time, so a bad edit fails the build',
+        'KakaoTalk and phone contact for guests, with the Korean copy fact-checked against standard spelling rules',
+        'Google Maps area map that shows a general circle, never the exact address',
+        'schema.org LodgingBusiness structured data, registered with Google Search Console and Naver Search Advisor',
+        'Logo, icons, and link-preview images all rendered from one source file',
+        'Vitest unit tests and Playwright end-to-end tests on desktop and mobile',
+        'Self-hosted as an arm64 Docker image, redeployed on every push to main',
+      ],
+      stack: [
+        'Next.js 16',
+        'React 19',
+        'TypeScript',
+        'Tailwind CSS 4',
+        'next-intl',
+        'Zod',
+        'Playwright',
+        'Docker',
+      ],
+      liveUrl: 'https://jguest.house/p',
     },
     {
       title: 'HarborStats',
