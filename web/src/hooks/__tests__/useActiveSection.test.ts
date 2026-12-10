@@ -68,7 +68,7 @@ describe('useActiveSection', () => {
 
   it('returns 0 (Me/Hero) by default on mount', () => {
     const { result } = renderHook(() => useActiveSection());
-    expect(result.current).toBe(0);
+    expect(result.current.activeIndex).toBe(0);
   });
 
   it('returns 1 (Skills) when scrolled past the skills trigger line', () => {
@@ -80,7 +80,7 @@ describe('useActiveSection', () => {
     act(() => {
       flushRAF();
     });
-    expect(result.current).toBe(1);
+    expect(result.current.activeIndex).toBe(1);
   });
 
   it('returns 2 (Experience) when scrolled past the experience trigger line', () => {
@@ -91,7 +91,7 @@ describe('useActiveSection', () => {
     act(() => {
       flushRAF();
     });
-    expect(result.current).toBe(2);
+    expect(result.current.activeIndex).toBe(2);
   });
 
   it('returns 3 (Projects) when scrolled past the projects trigger line', () => {
@@ -102,7 +102,7 @@ describe('useActiveSection', () => {
     act(() => {
       flushRAF();
     });
-    expect(result.current).toBe(3);
+    expect(result.current.activeIndex).toBe(3);
   });
 
   it('returns 4 (Hobbies) when scrolled past the hobbies trigger line', () => {
@@ -113,7 +113,7 @@ describe('useActiveSection', () => {
     act(() => {
       flushRAF();
     });
-    expect(result.current).toBe(4);
+    expect(result.current.activeIndex).toBe(4);
   });
 
   it('returns 5 (Terminal) when scrolled past the terminal trigger line', () => {
@@ -124,34 +124,80 @@ describe('useActiveSection', () => {
     act(() => {
       flushRAF();
     });
-    expect(result.current).toBe(5);
+    expect(result.current.activeIndex).toBe(5);
   });
 
   it('updates activeIndex on scroll events', () => {
     Object.defineProperty(window, 'scrollY', { value: 0 });
     const { result } = renderHook(() => useActiveSection());
-    expect(result.current).toBe(0);
+    expect(result.current.activeIndex).toBe(0);
 
     act(() => {
       Object.defineProperty(window, 'scrollY', { value: 100 });
       window.dispatchEvent(new Event('scroll'));
       flushRAF();
     });
-    expect(result.current).toBe(1);
+    expect(result.current.activeIndex).toBe(1);
   });
+
+  it('holds a pinned section active even where the trigger line says otherwise', () => {
+    // At scrollY 2900 the trigger line (3260) is past terminal's top (3200), so the geometry
+    // says terminal: the state a short hobbies section is left in once a nav click scrolls it
+    // to the top. A pin on hobbies has to win over that.
+    Object.defineProperty(window, 'scrollY', { value: 2900 });
+    const { result } = renderHook(() => useActiveSection());
+    act(() => {
+      flushRAF();
+    });
+    expect(result.current.activeIndex).toBe(5);
+
+    act(() => {
+      result.current.pinSection(4);
+    });
+    expect(result.current.activeIndex).toBe(4);
+
+    // The scroll the nav click starts must not override the pin.
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      flushRAF();
+    });
+    expect(result.current.activeIndex).toBe(4);
+  });
+
+  it.each(['wheel', 'touchstart', 'keydown'])(
+    'releases the pin once the reader scrolls on their own (%s)',
+    (type) => {
+      Object.defineProperty(window, 'scrollY', { value: 2900 });
+      const { result } = renderHook(() => useActiveSection());
+      act(() => {
+        result.current.pinSection(4);
+      });
+      expect(result.current.activeIndex).toBe(4);
+
+      act(() => {
+        window.dispatchEvent(new Event(type));
+        window.dispatchEvent(new Event('scroll'));
+        flushRAF();
+      });
+      expect(result.current.activeIndex).toBe(5);
+    },
+  );
 
   it('removes the scroll listener on unmount', () => {
     const removeSpy = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderHook(() => useActiveSection());
     unmount();
     expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
+    expect(removeSpy).toHaveBeenCalledWith('wheel', expect.any(Function));
+    expect(removeSpy).toHaveBeenCalledWith('touchstart', expect.any(Function));
+    expect(removeSpy).toHaveBeenCalledWith('keydown', expect.any(Function));
   });
 
   it('defaults to 0 (hero) when no section element is found', () => {
     // Remove all section elements
     sectionEls.forEach((el) => el.remove());
     const { result } = renderHook(() => useActiveSection());
-    expect(result.current).toBe(0);
+    expect(result.current.activeIndex).toBe(0);
   });
 
   it('has 6 entries in SECTIONS', () => {

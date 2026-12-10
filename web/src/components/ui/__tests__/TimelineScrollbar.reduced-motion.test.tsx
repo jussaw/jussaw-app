@@ -22,14 +22,15 @@ function setReducedMotion(reduce: boolean) {
 
 describe('TimelineScrollbar section navigation honours prefers-reduced-motion', () => {
   let target: HTMLElement;
-  let scrollIntoView: ReturnType<typeof vi.spyOn>;
+  let scrollTo: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     // The nav resolves its target by DOM id, so the section has to exist.
     target = document.createElement('div');
     target.id = 'skills';
+    Object.defineProperty(target, 'offsetTop', { value: 800, configurable: true });
     document.body.appendChild(target);
-    scrollIntoView = vi.spyOn(window.HTMLElement.prototype, 'scrollIntoView');
+    scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -46,15 +47,13 @@ describe('TimelineScrollbar section navigation honours prefers-reduced-motion', 
 
     fireEvent.click(screen.getByLabelText('Scroll to Skills'));
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
-    expect(scrollIntoView).not.toHaveBeenCalledWith(
-      expect.objectContaining({ behavior: 'smooth' }),
-    );
+    expect(scrollTo).toHaveBeenCalledWith({ top: 800, behavior: 'instant' });
+    expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
   });
 
   it("falls back to 'auto' on engines that reject behavior: 'instant'", () => {
     setReducedMotion(true);
-    scrollIntoView.mockImplementation((options?: boolean | ScrollIntoViewOptions) => {
+    scrollTo.mockImplementation((options?: ScrollToOptions | number) => {
       if (typeof options === 'object' && options?.behavior === 'instant') {
         throw new TypeError("The provided value 'instant' is not a valid enum value.");
       }
@@ -63,7 +62,7 @@ describe('TimelineScrollbar section navigation honours prefers-reduced-motion', 
 
     expect(() => fireEvent.click(screen.getByLabelText('Scroll to Skills'))).not.toThrow();
 
-    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 800, behavior: 'auto' });
   });
 
   it('scrolls smoothly when the user has no motion preference', () => {
@@ -72,6 +71,6 @@ describe('TimelineScrollbar section navigation honours prefers-reduced-motion', 
 
     fireEvent.click(screen.getByLabelText('Scroll to Skills'));
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 800, behavior: 'smooth' });
   });
 });

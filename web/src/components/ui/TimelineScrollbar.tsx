@@ -28,31 +28,45 @@ function computeMetrics(activeIndex: number, totalHeight: number) {
     dotY.push(dotY[i] + (totalHeight * segWeights[i]) / totalW);
   }
 
-  return { dotSize, labelOpacity, dotY, weights };
+  return { dotSize, labelOpacity, dotY };
+}
+
+// Where a section's box sits in the document. offsetTop ignores transforms, which matters
+// here: a section the reveal animation has not shown yet is drawn 24px below its place, so
+// scrolling to its drawn box (as scrollIntoView does) overshoots once it settles.
+function documentTop(el: HTMLElement): number {
+  let top = 0;
+  for (let node: Element | null = el; node instanceof HTMLElement; node = node.offsetParent) {
+    top += node.offsetTop;
+  }
+  return top;
 }
 
 function scrollToSection(id: string, reducedMotion: boolean) {
   const el = document.getElementById(id);
   if (!el) return;
 
+  // The first section goes to the very top, so the page looks as it did on load.
+  const top = id === SECTIONS[0].id ? 0 : documentTop(el);
+
   if (!reducedMotion) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top, behavior: 'smooth' });
     return;
   }
 
-  // 'auto' defers to the element's computed scroll-behavior, which globals.css sets to
-  // smooth on <html> — so reduced motion needs an explicit 'instant'. Engines that predate
-  // 'instant' throw on the unknown enum value; there the scoped prefers-reduced-motion rule
-  // in globals.css has already made 'auto' resolve to an instant jump.
+  // 'auto' defers to the computed scroll-behavior, which globals.css sets to smooth on
+  // <html> — so reduced motion needs an explicit 'instant'. Engines that predate 'instant'
+  // throw on the unknown enum value; there the scoped prefers-reduced-motion rule in
+  // globals.css has already made 'auto' resolve to an instant jump.
   try {
-    el.scrollIntoView({ behavior: 'instant', block: 'start' });
+    window.scrollTo({ top, behavior: 'instant' });
   } catch {
-    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    window.scrollTo({ top, behavior: 'auto' });
   }
 }
 
 export default function TimelineScrollbar() {
-  const activeIndex = useActiveSection();
+  const { activeIndex, pinSection } = useActiveSection();
   const reducedMotion = usePrefersReducedMotion();
   const [totalHeight, setTotalHeight] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -64,7 +78,7 @@ export default function TimelineScrollbar() {
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  const { dotSize, dotY, weights } = computeMetrics(activeIndex, totalHeight);
+  const { dotSize, dotY } = computeMetrics(activeIndex, totalHeight);
   const duration = reducedMotion ? '0ms' : '0.35s';
   const spring = `cubic-bezier(0.34, 1.56, 0.64, 1)`;
 
@@ -111,8 +125,12 @@ export default function TimelineScrollbar() {
           <button
             key={section.id}
             type="button"
-            onClick={() => scrollToSection(section.id, reducedMotion)}
+            onClick={() => {
+              pinSection(i);
+              scrollToSection(section.id, reducedMotion);
+            }}
             aria-label={`Scroll to ${section.label}`}
+            aria-current={i === activeIndex ? 'location' : undefined}
             className="bg-transparent border-none p-0"
             style={{
               position: 'absolute',
@@ -163,8 +181,7 @@ export default function TimelineScrollbar() {
                   borderRadius: '50%',
                   background:
                     i === activeIndex ? 'var(--color-accent)' : 'var(--color-text-secondary)',
-                  opacity: i === activeIndex ? 1 : 0.3 + 0.5 * weights[i],
-                  transition: `width ${duration} ${spring}, height ${duration} ${spring}, background 0.3s ease, opacity 0.3s ease`,
+                  transition: `width ${duration} ${spring}, height ${duration} ${spring}, background 0.3s ease`,
                 }}
               />
             </div>
