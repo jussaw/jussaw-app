@@ -27,7 +27,7 @@ export default function Header() {
         }}
       />
       <header
-        className={`fixed top-0 left-0 right-0 z-10 flex justify-end items-center gap-6 px-6 py-3 transition-all duration-300 border-b ${scrolled ? 'bg-black/60 backdrop-blur-md border-white/5' : 'border-transparent'}`}
+        className={`fixed top-0 left-0 right-0 z-10 flex justify-end items-center gap-6 px-6 py-3 transition-all duration-300${scrolled ? ' bg-black/60 backdrop-blur-md' : ''}`}
       >
         <a
           href={person.github}
