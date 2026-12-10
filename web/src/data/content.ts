@@ -1,6 +1,6 @@
 export interface Skill {
   name: string;
-  category: 'frontend' | 'backend' | 'language' | 'devops' | 'database';
+  category: 'ai' | 'frontend' | 'backend' | 'language' | 'devops' | 'database';
 }
 
 export interface ExperienceEntry {
@@ -64,7 +64,7 @@ export interface SiteContent {
  * and fails on mismatch, forcing content edits and this date to move together.
  * See web/CLAUDE.md → "Editing site content".
  */
-export const CONTENT_LAST_UPDATED = '2026-12-01';
+export const CONTENT_LAST_UPDATED = '2026-12-10';
 
 /**
  * SHA-256 (hex) fingerprint of {@link siteContent} as of
@@ -73,7 +73,7 @@ export const CONTENT_LAST_UPDATED = '2026-12-01';
  * bump {@link CONTENT_LAST_UPDATED} in the same commit.
  */
 export const CONTENT_FINGERPRINT =
-  'ac8fcadc740f38cf01d1718ee1574c0146dbdc2b57575f2f2be3e001d9d3e926';
+  '9e75a83e5b38c5fa7c58d3d2088a25b5138b4b430af0bde6c308c7453f633793';
 
 export const siteContent: SiteContent = {
   person: {
@@ -92,6 +92,10 @@ export const siteContent: SiteContent = {
     { label: 'terminal', value: 'iTerm2' },
   ],
   skills: [
+    { name: 'Claude Code', category: 'ai' },
+    { name: 'Spring AI', category: 'ai' },
+    { name: 'MCP Servers', category: 'ai' },
+    { name: 'Agent Skills', category: 'ai' },
     { name: 'React', category: 'frontend' },
     { name: 'Next.js', category: 'frontend' },
     { name: 'Angular', category: 'frontend' },
