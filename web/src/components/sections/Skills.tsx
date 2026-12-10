@@ -9,8 +9,9 @@ interface SkillsProps {
 export default function Skills({ displayMode = 'grid' }: SkillsProps) {
   const { skills } = siteContent;
 
-  const categories = ['frontend', 'backend', 'language', 'database', 'devops'] as const;
+  const categories = ['ai', 'frontend', 'backend', 'language', 'database', 'devops'] as const;
   const categoryLabels: Record<string, string> = {
+    ai: 'AI & Agents',
     frontend: 'Frontend',
     backend: 'Backend',
     language: 'Languages',

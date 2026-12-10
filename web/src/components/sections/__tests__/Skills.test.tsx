@@ -34,6 +34,7 @@ describe('Skills', () => {
 
   it('renders category labels in grouped mode', () => {
     render(<Skills displayMode="grouped" />);
+    expect(screen.getByText('AI & Agents')).toBeInTheDocument();
     expect(screen.getByText('Frontend')).toBeInTheDocument();
     expect(screen.getByText('Backend')).toBeInTheDocument();
     expect(screen.getByText('Languages')).toBeInTheDocument();
